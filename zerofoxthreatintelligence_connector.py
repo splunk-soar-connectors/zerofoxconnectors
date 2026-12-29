@@ -32,7 +32,6 @@ from phantom.vault import Vault
 
 from zerofoxthreatintelligence_consts import ZEROFOX_API_URL
 
-
 KEY_INCIDENT_CONTAINER_LABEL = "ZeroFOX Key Incident"
 DATE_TIME_FORMAT = "%Y-%m-%dT%H:%M:%S.%fZ"
 DATE_TIME_FORMAT_ALTERNATIVE = "%Y-%m-%dT%H:%M:%SZ"
@@ -728,7 +727,7 @@ class ZerofoxThreatIntelligenceConnector(BaseConnector):
             "lookup_domain": self._handle_lookup_domain,
             "lookup_exploit": self._handle_lookup_exploit,
             "on_poll": self._on_poll,
-        }.get(action_id, None)
+        }.get(action_id)
 
         ret_val = action(param=param) if action else phantom.APP_SUCCESS
 
