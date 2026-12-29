@@ -106,9 +106,12 @@ class KeyIncidentsMapper:
     def prepare_container(self, key_incident: KeyIncident) -> SplunkContainer:
         container = SplunkContainer(
             label=self._container_label,
-            name=f"ZeroFOX Key Incident: {key_incident.incident_id}" + (f"- {key_incident.headline}" if key_incident.headline else ""),
+            name=f"ZeroFOX Key Incident: {key_incident.incident_id}"
+            + (f"- {key_incident.headline}" if key_incident.headline else ""),
             description=key_incident.analysis,
-            severity=key_incident.risk_level.lower() if key_incident.risk_level != "Unknown" else "Medium",
+            severity=key_incident.risk_level.lower()
+            if key_incident.risk_level != "Unknown"
+            else "Medium",
             start_time=key_incident.created_at.strftime(DATE_TIME_FORMAT),
             end_time=key_incident.updated_at.strftime(DATE_TIME_FORMAT),
             sensitivity="white",
@@ -168,14 +171,20 @@ class ZerofoxThreatIntelligenceConnector(BaseConnector):
     def _get_cti_headers(self):
         access_token = self._handle_get_token()
 
-        return {"Authorization": f"Bearer {access_token}", "Content-Type": "application/json", "zf-source": "Splunk-SOAR"}
+        return {
+            "Authorization": f"Bearer {access_token}",
+            "Content-Type": "application/json",
+            "zf-source": "Splunk-SOAR",
+        }
 
     def _process_empty_response(self, response, action_result):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
         return RetVal(
-            action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"),
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
             None,
         )
 
@@ -214,7 +223,9 @@ class ZerofoxThreatIntelligenceConnector(BaseConnector):
             self.debug_print("RETURNING JSON")
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         self.debug_print("RETURNING ERROR")
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
@@ -305,7 +316,9 @@ class ZerofoxThreatIntelligenceConnector(BaseConnector):
 
         self.debug_print(f"url={url}")
 
-        ret_val, _ = self._make_rest_call("/auth/token/", action_result, method="post", json=params, headers=None)
+        ret_val, _ = self._make_rest_call(
+            "/auth/token/", action_result, method="post", json=params, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             self.save_progress("Test Connectivity Failed.")
@@ -329,7 +342,9 @@ class ZerofoxThreatIntelligenceConnector(BaseConnector):
             self.error_print("start time or end time not specified")
             return None, None
 
-        return datetime.fromtimestamp(start_time_param / 1000.0), datetime.fromtimestamp(end_time_param / 1000.0)
+        return datetime.fromtimestamp(start_time_param / 1000.0), datetime.fromtimestamp(
+            end_time_param / 1000.0
+        )
 
     def _handle_get_token(self):
         """
@@ -384,7 +399,9 @@ class ZerofoxThreatIntelligenceConnector(BaseConnector):
             else:
                 continue
 
-            ret_val, response = self._make_rest_call(endpoint, action_result, params=None, headers=headers)
+            ret_val, response = self._make_rest_call(
+                endpoint, action_result, params=None, headers=headers
+            )
 
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
@@ -438,7 +455,9 @@ class ZerofoxThreatIntelligenceConnector(BaseConnector):
             else:
                 continue
 
-            ret_val, response = self._make_rest_call(endpoint, action_result, params=None, headers=headers)
+            ret_val, response = self._make_rest_call(
+                endpoint, action_result, params=None, headers=headers
+            )
 
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
@@ -484,7 +503,9 @@ class ZerofoxThreatIntelligenceConnector(BaseConnector):
             else:
                 continue
 
-            ret_val, response = self._make_rest_call(endpoint, action_result, params=None, headers=headers)
+            ret_val, response = self._make_rest_call(
+                endpoint, action_result, params=None, headers=headers
+            )
 
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
@@ -544,7 +565,9 @@ class ZerofoxThreatIntelligenceConnector(BaseConnector):
 
         endpoint = f"/cti/malware/?{hash_type}={the_hash}"
 
-        ret_val, response = self._make_rest_call(endpoint, action_result, params=None, headers=headers)
+        ret_val, response = self._make_rest_call(
+            endpoint, action_result, params=None, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -582,7 +605,9 @@ class ZerofoxThreatIntelligenceConnector(BaseConnector):
 
         endpoint = f"/cti/exploits/?cve={the_cve}"
 
-        ret_val, response = self._make_rest_call(endpoint, action_result, params=None, headers=headers)
+        ret_val, response = self._make_rest_call(
+            endpoint, action_result, params=None, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -626,14 +651,21 @@ class ZerofoxThreatIntelligenceConnector(BaseConnector):
     def _get_key_incident_attachment(self, action_result, attachment_id) -> KeyIncidentAttachment:
         headers = self._get_cti_headers()
         endpoint = f"/cti/key-incident-attachment/{attachment_id}/"
-        ret_val, response = self._make_rest_call(endpoint, action_result, params=None, headers=headers)
+        ret_val, response = self._make_rest_call(
+            endpoint, action_result, params=None, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         mime_type, content = self.__parse_file_content(response.get("content"))
 
-        return KeyIncidentAttachment(content=content, mime_type=mime_type, name=response["name"], created_at=response["created_at"])
+        return KeyIncidentAttachment(
+            content=content,
+            mime_type=mime_type,
+            name=response["name"],
+            created_at=response["created_at"],
+        )
 
     def get_key_incidents(self, action_result, start_time=None, end_time=None):
         ki_count = 0
@@ -648,7 +680,9 @@ class ZerofoxThreatIntelligenceConnector(BaseConnector):
         if end_time:
             params["updated_before"] = end_time
 
-        ret_val, response = self._make_rest_call(endpoint, action_result, params=params, headers=headers)
+        ret_val, response = self._make_rest_call(
+            endpoint, action_result, params=params, headers=headers
+        )
 
         for ki in response["results"]:
             ki_count += 1
@@ -668,7 +702,9 @@ class ZerofoxThreatIntelligenceConnector(BaseConnector):
             cursor = self._get_cursor(next_page)
             params.update(cursor=cursor)
             self.debug_print(f"cursor: {cursor}")
-            ret_val, response = self._make_rest_call(endpoint, action_result, params=params, headers=headers)
+            ret_val, response = self._make_rest_call(
+                endpoint, action_result, params=params, headers=headers
+            )
             self.debug_print(f"ret_val: {ret_val}")
 
             if phantom.is_fail(ret_val):
@@ -701,19 +737,26 @@ class ZerofoxThreatIntelligenceConnector(BaseConnector):
     def _create_tmp_attachment_file(self, ki_attachment: KeyIncidentAttachment) -> str:
         self.debug_print("CREATING KEY INCIDENT ATTACHMENT FILE")
         file_content = base64.b64decode(ki_attachment.content)
-        with tempfile.NamedTemporaryFile(mode="wb", dir=Vault.get_vault_tmp_dir(), delete=False) as f:
+        with tempfile.NamedTemporaryFile(
+            mode="wb", dir=Vault.get_vault_tmp_dir(), delete=False
+        ) as f:
             tmp_file_path = f.name
             self.debug_print(f"file_path: {tmp_file_path}")
             f.write(file_content)
 
         return tmp_file_path
 
-    def _upload_key_incident_attachment(self, container_id: int, ki_attachment: KeyIncidentAttachment):
+    def _upload_key_incident_attachment(
+        self, container_id: int, ki_attachment: KeyIncidentAttachment
+    ):
         file_path = self._create_tmp_attachment_file(ki_attachment)
         self.debug_print("UPLOAD KEY INCIDENT ATTACHMENT")
 
         success, message, _ = phantom_rules.vault_add(
-            container=container_id, file_location=file_path, file_name=ki_attachment.name, metadata={"mime_type": ki_attachment.mime_type}
+            container=container_id,
+            file_location=file_path,
+            file_name=ki_attachment.name,
+            metadata={"mime_type": ki_attachment.mime_type},
         )
         self.debug_print(f"success: {success}")
         self.debug_print(f"message: {message}")
@@ -732,7 +775,9 @@ class ZerofoxThreatIntelligenceConnector(BaseConnector):
         else:
             return status, message, container_id
 
-    def _process_and_save_key_incident(self, ki, action_result, num_processed) -> tuple[bool, str, int]:
+    def _process_and_save_key_incident(
+        self, ki, action_result, num_processed
+    ) -> tuple[bool, str, int]:
         ki_id = ki.incident_id
 
         self.debug_print(f"key incident id: {ki_id}")
@@ -760,11 +805,15 @@ class ZerofoxThreatIntelligenceConnector(BaseConnector):
         start_time, end_time = self._get_ingestion_daterange(param)
 
         if start_time is None or end_time is None:
-            return action_result.set_status(phantom.APP_ERROR, message="start time or end time not specified")
+            return action_result.set_status(
+                phantom.APP_ERROR, message="start time or end time not specified"
+            )
 
         if self.is_poll_now():
             self.save_progress("Starting Key Incident manual ingestion ")
-            history_date = datetime.now(timezone.utc) - timedelta(int(self._key_incident_poll_interval))
+            history_date = datetime.now(timezone.utc) - timedelta(
+                int(self._key_incident_poll_interval)
+            )
             poll_start_time = history_date
             poll_end_time = datetime.now(timezone.utc)
 
@@ -783,7 +832,9 @@ class ZerofoxThreatIntelligenceConnector(BaseConnector):
                     poll_start_time = datetime.strptime(last_polled, "%Y-%m-%dT%H:%M:%S")
                 else:
                     self.debug_print(f"Using fallback start_time: {start_time}")
-                    poll_start_time = datetime.now(timezone.utc) - timedelta(int(self._key_incident_poll_interval))
+                    poll_start_time = datetime.now(timezone.utc) - timedelta(
+                        int(self._key_incident_poll_interval)
+                    )
 
             except (ValueError, TypeError, AttributeError) as e:
                 self.debug_print(f"Error processing last_polled time: {e!s}")
@@ -795,7 +846,9 @@ class ZerofoxThreatIntelligenceConnector(BaseConnector):
         num_processed = 0
         for ki in self.get_key_incidents(action_result, poll_start_time, poll_end_time):
             ki_total += 1
-            status, message, num_processed = self._process_and_save_key_incident(ki, action_result, num_processed)
+            status, message, num_processed = self._process_and_save_key_incident(
+                ki, action_result, num_processed
+            )
             if status != phantom.APP_SUCCESS:
                 action_result.set_status(phantom.APP_ERROR, message)
                 self.add_action_result(action_result)
@@ -859,7 +912,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
