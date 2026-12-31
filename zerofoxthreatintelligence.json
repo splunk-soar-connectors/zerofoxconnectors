@@ -21,8 +21,8 @@
         }
     ],
     "license": "Copyright (c) ZeroFox, 2024-2026",
-    "app_version": "1.2.4",
-    "utctime_updated": "2026-11-13T15:43:39.160846Z",
+    "app_version": "1.2.5",
+    "utctime_updated": "2026-12-31T04:33:05.882909Z",
     "package_name": "phantom_zerofoxthreatintelligence",
     "main_module": "zerofoxthreatintelligence_connector.py",
     "min_phantom_version": "7.0.0",

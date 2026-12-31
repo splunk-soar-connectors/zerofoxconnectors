@@ -1,7 +1,7 @@
 # ZeroFox Threat Intelligence
 
 Publisher: ZeroFox <br>
-Connector Version: 1.2.4 <br>
+Connector Version: 1.2.5 <br>
 Product Vendor: ZeroFox <br>
 Product Name: ZeroFox Threat Intelligence <br>
 Minimum Product Version: 7.0.0
