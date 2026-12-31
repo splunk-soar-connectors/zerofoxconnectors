@@ -25,8 +25,8 @@
     "utctime_updated": "2026-11-13T15:43:39.160846Z",
     "package_name": "phantom_zerofoxthreatintelligence",
     "main_module": "zerofoxthreatintelligence_connector.py",
-    "min_phantom_version": "6.1.1",
-    "python_version": "3.9, 3.13",
+    "min_phantom_version": "7.0.0",
+    "python_version": "3.13",
     "fips_compliant": false,
     "app_wizard_version": "1.0.0",
     "configuration": {
@@ -507,9 +507,6 @@
             "versions": "EQ(*)"
         }
     ],
-    "pip39_dependencies": {
-        "wheel": []
-    },
     "pip313_dependencies": {
         "wheel": []
     }
