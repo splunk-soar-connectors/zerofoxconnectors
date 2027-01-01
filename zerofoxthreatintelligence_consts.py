@@ -1,4 +1,4 @@
-# File: zerofoxthreatintelligence_consts.py
+# This source file is zerofoxthreatintelligence_consts.py.
 #
 # Copyright (c) ZeroFox, 2024-2026
 #

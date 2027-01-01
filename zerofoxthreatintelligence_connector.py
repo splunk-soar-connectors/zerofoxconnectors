@@ -1,4 +1,4 @@
-# File: zerofoxthreatintelligence_connector.py
+# This source file is zerofoxthreatintelligence_connector.py.
 #
 # Copyright (c) ZeroFox, 2024-2026
 #
